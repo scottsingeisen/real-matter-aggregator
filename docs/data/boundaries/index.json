@@ -1,0 +1,22 @@
+{
+ "cac": {
+  "label": "Citizen Advisory Councils",
+  "count": 18
+ },
+ "council": {
+  "label": "City Council districts",
+  "count": 5
+ },
+ "planning": {
+  "label": "Planning districts",
+  "count": 12
+ },
+ "nbhd": {
+  "label": "Registered neighborhoods",
+  "count": 414
+ },
+ "tract": {
+  "label": "Census tracts (with demographics)",
+  "count": 87
+ }
+}

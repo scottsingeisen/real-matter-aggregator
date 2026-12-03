@@ -1,0 +1,618 @@
+{
+  "_note": "Raleigh places RMA looks for in headlines and summaries. 'aliases' are other spellings. Coordinates are filled once by `python3 rma/geo.py --geocode` (OpenStreetMap Nominatim) and can be corrected by hand. 'kind' is just for display. Names from the City's Neighborhood Registry are added automatically.",
+  "places": [
+    {
+      "name": "Downtown Raleigh",
+      "aliases": [
+        "downtown Raleigh"
+      ],
+      "kind": "district",
+      "lat": 35.78097,
+      "lon": -78.64409
+    },
+    {
+      "name": "Glenwood South",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.78544,
+      "lon": -78.64735
+    },
+    {
+      "name": "Fayetteville Street",
+      "aliases": [
+        "Fayetteville St"
+      ],
+      "kind": "street",
+      "lat": 35.77893,
+      "lon": -78.63917
+    },
+    {
+      "name": "Moore Square",
+      "aliases": [],
+      "kind": "place",
+      "lat": 35.77749,
+      "lon": -78.6358
+    },
+    {
+      "name": "Nash Square",
+      "aliases": [],
+      "kind": "place",
+      "lat": 35.77773,
+      "lon": -78.64267
+    },
+    {
+      "name": "Warehouse District",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.77581,
+      "lon": -78.64537
+    },
+    {
+      "name": "Raleigh Union Station",
+      "aliases": [
+        "Union Station"
+      ],
+      "kind": "place",
+      "lat": 35.77703,
+      "lon": -78.64778
+    },
+    {
+      "name": "Dorothea Dix Park",
+      "aliases": [
+        "Dix Park",
+        "Dix Campus",
+        "Dix Edge"
+      ],
+      "kind": "park",
+      "lat": 35.77007,
+      "lon": -78.65681
+    },
+    {
+      "name": "Historic Oakwood",
+      "aliases": [
+        "Oakwood"
+      ],
+      "kind": "neighborhood",
+      "lat": 35.78389,
+      "lon": -78.6301
+    },
+    {
+      "name": "Boylan Heights",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.77416,
+      "lon": -78.6521
+    },
+    {
+      "name": "Mordecai",
+      "aliases": [
+        "Mordecai Historic Park"
+      ],
+      "kind": "neighborhood",
+      "lat": 35.79269,
+      "lon": -78.6333
+    },
+    {
+      "name": "Five Points",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.80406,
+      "lon": -78.64587
+    },
+    {
+      "name": "Hayes Barton",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.80335,
+      "lon": -78.65144
+    },
+    {
+      "name": "Cameron Village",
+      "aliases": [
+        "Village District"
+      ],
+      "kind": "district",
+      "lat": 35.79455,
+      "lon": -78.65679
+    },
+    {
+      "name": "Hillsborough Street",
+      "aliases": [
+        "Hillsborough St"
+      ],
+      "kind": "street",
+      "lat": 35.79157,
+      "lon": -78.681
+    },
+    {
+      "name": "North Carolina State University",
+      "aliases": [
+        "NC State",
+        "N.C. State",
+        "NCSU",
+        "Centennial Campus"
+      ],
+      "kind": "campus",
+      "lat": 35.77185,
+      "lon": -78.67409
+    },
+    {
+      "name": "Shaw University",
+      "aliases": [],
+      "kind": "campus",
+      "lat": 35.77077,
+      "lon": -78.63698
+    },
+    {
+      "name": "Saint Augustine's University",
+      "aliases": [
+        "St. Augustine's University",
+        "Saint Augustine's",
+        "St. Augustine's"
+      ],
+      "kind": "campus",
+      "lat": 35.7865,
+      "lon": -78.6255
+    },
+    {
+      "name": "Meredith College",
+      "aliases": [],
+      "kind": "campus",
+      "lat": 35.79866,
+      "lon": -78.68882
+    },
+    {
+      "name": "William Peace University",
+      "aliases": [],
+      "kind": "campus",
+      "lat": 35.78957,
+      "lon": -78.63723
+    },
+    {
+      "name": "North Hills",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.83963,
+      "lon": -78.65094
+    },
+    {
+      "name": "Midtown Raleigh",
+      "aliases": [
+        "Midtown"
+      ],
+      "kind": "district",
+      "lat": 35.836,
+      "lon": -78.643
+    },
+    {
+      "name": "Crabtree Valley Mall",
+      "aliases": [
+        "Crabtree Valley",
+        "Crabtree"
+      ],
+      "kind": "district",
+      "lat": 35.84042,
+      "lon": -78.68002
+    },
+    {
+      "name": "Brier Creek",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.90735,
+      "lon": -78.78888
+    },
+    {
+      "name": "Southeast Raleigh",
+      "aliases": [
+        "southeast Raleigh",
+        "SE Raleigh"
+      ],
+      "kind": "area",
+      "lat": 35.76861,
+      "lon": -78.5961
+    },
+    {
+      "name": "North Raleigh",
+      "aliases": [
+        "north Raleigh"
+      ],
+      "kind": "area",
+      "lat": 35.875,
+      "lon": -78.64
+    },
+    {
+      "name": "South Park",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.7659,
+      "lon": -78.63393
+    },
+    {
+      "name": "College Park",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.78156,
+      "lon": -78.61856
+    },
+    {
+      "name": "Biltmore Hills",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.75171,
+      "lon": -78.62318
+    },
+    {
+      "name": "Rochester Heights",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.75471,
+      "lon": -78.62788
+    },
+    {
+      "name": "Chavis Park",
+      "aliases": [
+        "John Chavis Memorial Park",
+        "Chavis"
+      ],
+      "kind": "park",
+      "lat": 35.76744,
+      "lon": -78.63035
+    },
+    {
+      "name": "Pullen Park",
+      "aliases": [],
+      "kind": "park",
+      "lat": 35.78213,
+      "lon": -78.66355
+    },
+    {
+      "name": "Lake Johnson",
+      "aliases": [],
+      "kind": "park",
+      "lat": 35.76201,
+      "lon": -78.70847
+    },
+    {
+      "name": "Lake Wheeler",
+      "aliases": [],
+      "kind": "park",
+      "lat": 35.75904,
+      "lon": -78.66361
+    },
+    {
+      "name": "William B. Umstead State Park",
+      "aliases": [
+        "Umstead"
+      ],
+      "kind": "park",
+      "lat": 35.85716,
+      "lon": -78.75443
+    },
+    {
+      "name": "Walnut Creek Trail",
+      "aliases": [
+        "Walnut Creek"
+      ],
+      "kind": "park",
+      "lat": 35.76801,
+      "lon": -78.68508
+    },
+    {
+      "name": "Crabtree Creek Trail",
+      "aliases": [
+        "Crabtree Creek"
+      ],
+      "kind": "park",
+      "lat": 35.77978,
+      "lon": -78.55004
+    },
+    {
+      "name": "Neuse River Trail",
+      "aliases": [],
+      "kind": "park",
+      "lat": 35.8107,
+      "lon": -78.53437
+    },
+    {
+      "name": "Capital Boulevard",
+      "aliases": [
+        "Capital Blvd"
+      ],
+      "kind": "street",
+      "lat": 35.815,
+      "lon": -78.615
+    },
+    {
+      "name": "New Bern Avenue",
+      "aliases": [
+        "New Bern Ave"
+      ],
+      "kind": "street",
+      "lat": 35.77981,
+      "lon": -78.61318
+    },
+    {
+      "name": "Western Boulevard",
+      "aliases": [
+        "Western Blvd"
+      ],
+      "kind": "street",
+      "lat": 35.77021,
+      "lon": -78.64821
+    },
+    {
+      "name": "Wake Forest Road",
+      "aliases": [
+        "Wake Forest Rd"
+      ],
+      "kind": "street",
+      "lat": 35.80371,
+      "lon": -78.62553
+    },
+    {
+      "name": "Six Forks Road",
+      "aliases": [
+        "Six Forks Rd",
+        "Six Forks"
+      ],
+      "kind": "street",
+      "lat": 35.89889,
+      "lon": -78.65117
+    },
+    {
+      "name": "Falls of Neuse Road",
+      "aliases": [
+        "Falls of Neuse"
+      ],
+      "kind": "street",
+      "lat": 35.93927,
+      "lon": -78.56607
+    },
+    {
+      "name": "Glenwood Avenue",
+      "aliases": [
+        "Glenwood Ave"
+      ],
+      "kind": "street",
+      "lat": 35.81045,
+      "lon": -78.64978
+    },
+    {
+      "name": "Peace Street",
+      "aliases": [
+        "Peace St"
+      ],
+      "kind": "street",
+      "lat": 35.78814,
+      "lon": -78.64023
+    },
+    {
+      "name": "Person Street",
+      "aliases": [
+        "Person St"
+      ],
+      "kind": "street",
+      "lat": 35.77915,
+      "lon": -78.63488
+    },
+    {
+      "name": "Wade Avenue",
+      "aliases": [
+        "Wade Ave"
+      ],
+      "kind": "street",
+      "lat": 35.80026,
+      "lon": -78.66153
+    },
+    {
+      "name": "Garner Road",
+      "aliases": [],
+      "kind": "street",
+      "lat": 35.73608,
+      "lon": -78.62832
+    },
+    {
+      "name": "Poole Road",
+      "aliases": [],
+      "kind": "street",
+      "lat": 35.76521,
+      "lon": -78.55911
+    },
+    {
+      "name": "Rock Quarry Road",
+      "aliases": [],
+      "kind": "street",
+      "lat": 35.70901,
+      "lon": -78.53934
+    },
+    {
+      "name": "Louisburg Road",
+      "aliases": [],
+      "kind": "street",
+      "lat": 35.8436,
+      "lon": -78.57227
+    },
+    {
+      "name": "Atlantic Avenue",
+      "aliases": [
+        "Atlantic Ave"
+      ],
+      "kind": "street",
+      "lat": 35.83698,
+      "lon": -78.60174
+    },
+    {
+      "name": "Oberlin Road",
+      "aliases": [
+        "Oberlin Village",
+        "Oberlin"
+      ],
+      "kind": "neighborhood",
+      "lat": 35.80751,
+      "lon": -78.65562
+    },
+    {
+      "name": "Martin Luther King Jr. Boulevard",
+      "aliases": [
+        "MLK Boulevard",
+        "MLK Blvd"
+      ],
+      "kind": "street",
+      "lat": 35.76773,
+      "lon": -78.62316
+    },
+    {
+      "name": "Smoky Hollow",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.7905,
+      "lon": -78.6445
+    },
+    {
+      "name": "Seaboard Station",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.78996,
+      "lon": -78.64091
+    },
+    {
+      "name": "Caraleigh",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.76063,
+      "lon": -78.64863
+    },
+    {
+      "name": "Wakefield",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.9577,
+      "lon": -78.55742
+    },
+    {
+      "name": "Lenovo Center",
+      "aliases": [
+        "PNC Arena"
+      ],
+      "kind": "place",
+      "lat": 35.8034,
+      "lon": -78.72192
+    },
+    {
+      "name": "North Carolina State Fairgrounds",
+      "aliases": [
+        "State Fairgrounds",
+        "fairgrounds"
+      ],
+      "kind": "place",
+      "lat": 35.79536,
+      "lon": -78.71204
+    },
+    {
+      "name": "Raleigh Convention Center",
+      "aliases": [],
+      "kind": "place",
+      "lat": 35.77333,
+      "lon": -78.64053
+    },
+    {
+      "name": "Red Hat Amphitheater",
+      "aliases": [],
+      "kind": "place",
+      "lat": 35.77356,
+      "lon": -78.64292
+    },
+    {
+      "name": "Coastal Credit Union Music Park",
+      "aliases": [
+        "Walnut Creek Amphitheatre"
+      ],
+      "kind": "place",
+      "lat": 35.7404,
+      "lon": -78.5847
+    },
+    {
+      "name": "Lake Boone Trail",
+      "aliases": [
+        "Lake Boone"
+      ],
+      "kind": "street",
+      "lat": 35.81576,
+      "lon": -78.69412
+    },
+    {
+      "name": "Downtown South",
+      "aliases": [],
+      "kind": "district",
+      "lat": 35.757,
+      "lon": -78.644
+    },
+    {
+      "name": "Method",
+      "aliases": [
+        "Method community"
+      ],
+      "kind": "neighborhood",
+      "lat": 35.79277,
+      "lon": -78.69367
+    },
+    {
+      "name": "Idlewood Village",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.73708,
+      "lon": -78.61465
+    },
+    {
+      "name": "Lake Lynn",
+      "aliases": [],
+      "kind": "park",
+      "lat": 35.87949,
+      "lon": -78.69916
+    },
+    {
+      "name": "Tarboro Road",
+      "aliases": [
+        "Tarboro Rd"
+      ],
+      "kind": "street",
+      "lat": 35.78128,
+      "lon": -78.62287
+    },
+    {
+      "name": "Bloomsbury",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.8089,
+      "lon": -78.6486
+    },
+    {
+      "name": "Brentwood",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.82322,
+      "lon": -78.60063
+    },
+    {
+      "name": "Stonehenge",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.88782,
+      "lon": -78.6761
+    },
+    {
+      "name": "Kingswood",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.88946,
+      "lon": -78.71075
+    },
+    {
+      "name": "Longview Gardens",
+      "aliases": [],
+      "kind": "neighborhood",
+      "lat": 35.78303,
+      "lon": -78.60672
+    }
+  ]
+}

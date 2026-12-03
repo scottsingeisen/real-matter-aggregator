@@ -1,0 +1,44 @@
+name: Daily collection
+
+on:
+  schedule:
+    - cron: "15 11 * * *"   # every day at 6:15 am Eastern (11:15 UTC; 7:15 am during daylight time)
+  workflow_dispatch:
+    inputs:
+      refresh_boundaries:
+        description: "Also re-download City of Raleigh boundary layers"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rma-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh boundaries
+        if: ${{ inputs.refresh_boundaries }}
+        run: python3 rma/geo.py --boundaries
+      - name: Collect
+        run: python3 rma/collect.py
+      - name: Tag
+        run: python3 rma/tag.py
+      - name: Export dashboard data
+        run: python3 rma/export.py
+      - name: Commit archive and dashboard data
+        run: |
+          git config user.name "rma-bot"
+          git config user.email "rma-bot@users.noreply.github.com"
+          git add data/rma.db docs/data
+          git diff --cached --quiet || git commit -m "Daily collection $(date -u +%Y-%m-%d)"
+          git push

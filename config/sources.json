@@ -1,0 +1,40 @@
+{
+  "_note": "Edit freely. type: news | blog | video | aggregator | civic. require_raleigh: keep an item only if it mentions Raleigh or a known Raleigh place. Direct feeds are listed before Google News so the original link wins when the same story appears twice.",
+  "feeds": [
+    {"id": "indy",        "name": "INDY Week",              "type": "news",  "url": "https://indyweek.com/feed/",                 "require_raleigh": true},
+    {"id": "raleighmag",  "name": "Raleigh Magazine",       "type": "news",  "url": "https://raleighmag.com/feed/",               "require_raleigh": false},
+    {"id": "tbb",         "name": "Triangle Blog Blog",     "type": "blog",  "url": "https://triangleblogblog.com/feed/",         "require_raleigh": true},
+    {"id": "wral",        "name": "WRAL",                   "type": "news",  "url": "https://www.wral.com/news/rss/48/",          "require_raleigh": true},
+    {"id": "wunc",        "name": "WUNC",                   "type": "news",  "url": "https://www.wunc.org/politics.rss",          "require_raleigh": true},
+    {"id": "cbs17",       "name": "CBS 17",                 "type": "news",  "url": "https://www.cbs17.com/feed/",                "require_raleigh": true},
+    {"id": "abc11",       "name": "ABC11",                  "type": "news",  "url": "https://abc11.com/feed/",                    "require_raleigh": true},
+    {"id": "ncnewsline",  "name": "NC Newsline",            "type": "news",  "url": "https://www.ncnewsline.com/feed/",           "require_raleigh": true},
+    {"id": "wakeup",      "name": "WakeUP Wake County",     "type": "blog",  "url": "https://www.wakeupwakecounty.org/feed",      "require_raleigh": true},
+    {"id": "yt-citynerd", "name": "CityNerd (YouTube)",     "type": "video", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCfgtNfWCtsLKutY-BHzIb9Q", "require_raleigh": true},
+    {"id": "yt-raleigh",  "name": "City of Raleigh (YouTube)", "type": "video", "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCmakWAtCIzgsRXZUNczyNEA", "require_raleigh": false}
+  ],
+  "google_news": {
+    "_note": "Google News search feeds catch outlets without open feeds (News & Observer, Axios Raleigh, Triangle Business Journal, etc.). Headlines only; paywalled stories stay paywalled.",
+    "queries": [
+      "Raleigh rezoning",
+      "Raleigh zoning OR \"missing middle\"",
+      "Raleigh affordable housing",
+      "Raleigh development downtown",
+      "Raleigh transit OR BRT OR GoRaleigh",
+      "Raleigh greenway OR \"Dix Park\" OR parks",
+      "Raleigh \"city council\" planning",
+      "Raleigh \"planning commission\"",
+      "Raleigh neighborhood residents",
+      "Raleigh flooding OR stormwater",
+      "Raleigh historic preservation",
+      "Raleigh homelessness OR encampment",
+      "Raleigh pedestrian OR cyclist OR \"traffic safety\"",
+      "Raleigh gentrification OR displacement",
+      "Raleigh \"advisory council\" OR CAC"
+    ]
+  },
+  "city_data": {
+    "rezoning": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Rezoning_Case_Boundaries_View/FeatureServer/0",
+    "devplans": "https://services.arcgis.com/v400IkDOw1ad7Yad/arcgis/rest/services/Development_Plans/FeatureServer/0"
+  }
+}

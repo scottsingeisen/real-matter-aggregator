@@ -1,0 +1,338 @@
+{
+  "_note": "Topic tags. Each keyword is matched as a whole word, case-insensitive; a trailing * matches any ending (zon* = zoning, zoned). An item can carry several topics. Add, rename or split freely; re-run `python3 rma/tag.py` to re-tag the whole archive.",
+  "topics": [
+    {
+      "id": "housing",
+      "label": "Housing & Affordability",
+      "keywords": [
+        "housing",
+        "affordab*",
+        "apartment*",
+        "rent",
+        "rents",
+        "renter*",
+        "tenant*",
+        "homeowner*",
+        "townhome*",
+        "townhouse*",
+        "duplex*",
+        "triplex*",
+        "ADU*",
+        "accessory dwelling*",
+        "housing bond",
+        "home prices",
+        "mortgage*",
+        "homes",
+        "homebuilder*",
+        "home builder*"
+      ]
+    },
+    {
+      "id": "zoning",
+      "label": "Zoning & Land Use",
+      "keywords": [
+        "zon*",
+        "rezon*",
+        "land use",
+        "UDO",
+        "missing middle",
+        "density",
+        "upzon*",
+        "comprehensive plan",
+        "overlay",
+        "NCOD",
+        "setback*",
+        "variance*",
+        "annex*",
+        "subdivision*"
+      ]
+    },
+    {
+      "id": "development",
+      "label": "Development & Construction",
+      "keywords": [
+        "develop*",
+        "construction",
+        "tower",
+        "high-rise",
+        "highrise",
+        "mixed-use",
+        "mixed use",
+        "groundbreaking",
+        "site plan",
+        "redevelop*",
+        "building permit*",
+        "story building",
+        "demolition",
+        "demolish*",
+        "builder*",
+        "renovat*",
+        "lots"
+      ]
+    },
+    {
+      "id": "transit",
+      "label": "Transit",
+      "keywords": [
+        "transit",
+        "BRT",
+        "bus rapid transit",
+        "GoRaleigh",
+        "GoTriangle",
+        "bus",
+        "buses",
+        "commuter rail",
+        "rail",
+        "light rail",
+        "Union Station",
+        "Amtrak",
+        "S-Line",
+        "microtransit",
+        "ridership"
+      ]
+    },
+    {
+      "id": "streets",
+      "label": "Streets, Walking & Biking",
+      "keywords": [
+        "pedestrian*",
+        "sidewalk*",
+        "crosswalk*",
+        "bike",
+        "bikes",
+        "bicycl*",
+        "cyclist*",
+        "bike lane*",
+        "Vision Zero",
+        "traffic",
+        "crash*",
+        "road diet",
+        "complete streets",
+        "intersection*",
+        "roundabout*",
+        "street design",
+        "scooter*",
+        "parking",
+        "speeding",
+        "speed limit*"
+      ]
+    },
+    {
+      "id": "parks",
+      "label": "Parks, Greenways & Open Space",
+      "keywords": [
+        "park",
+        "parks",
+        "greenway*",
+        "Dix Park",
+        "open space",
+        "trail*",
+        "playground*",
+        "tree canopy",
+        "trees",
+        "urban forest*",
+        "plaza",
+        "public space"
+      ]
+    },
+    {
+      "id": "environment",
+      "label": "Environment, Flooding & Climate",
+      "keywords": [
+        "flood*",
+        "stormwater",
+        "climate",
+        "heat island",
+        "watershed",
+        "creek",
+        "impervious",
+        "pollution",
+        "air quality",
+        "resilien*",
+        "solar",
+        "emissions",
+        "sustainab*",
+        "drought",
+        "hurricane"
+      ]
+    },
+    {
+      "id": "preservation",
+      "label": "Historic Preservation & Character",
+      "keywords": [
+        "historic*",
+        "preservation",
+        "landmark*",
+        "heritage",
+        "neighborhood character",
+        "Historic Development Commission",
+        "teardown*",
+        "Oakwood",
+        "Boylan Heights",
+        "Mordecai"
+      ]
+    },
+    {
+      "id": "displacement",
+      "label": "Displacement & Gentrification",
+      "keywords": [
+        "gentrif*",
+        "displace*",
+        "eviction*",
+        "evict*",
+        "priced out",
+        "anti-displacement",
+        "affordability crisis",
+        "longtime residents",
+        "legacy residents"
+      ]
+    },
+    {
+      "id": "homelessness",
+      "label": "Homelessness",
+      "keywords": [
+        "homeless*",
+        "unhoused",
+        "encampment*",
+        "shelter*",
+        "Oak City Cares",
+        "supportive housing"
+      ]
+    },
+    {
+      "id": "downtown",
+      "label": "Downtown & Placemaking",
+      "keywords": [
+        "downtown",
+        "Fayetteville Street",
+        "Glenwood South",
+        "Moore Square",
+        "Nash Square",
+        "City Plaza",
+        "Warehouse District",
+        "placemaking",
+        "streetscape",
+        "nightlife",
+        "social district"
+      ]
+    },
+    {
+      "id": "civic",
+      "label": "Governance & Public Process",
+      "keywords": [
+        "city council",
+        "council member*",
+        "councilor*",
+        "planning commission",
+        "mayor",
+        "public hearing",
+        "advisory council*",
+        "CAC",
+        "CACs",
+        "community engagement",
+        "public comment",
+        "bond referendum",
+        "budget",
+        "city manager",
+        "election*",
+        "vote",
+        "voted"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "label": "Infrastructure & Utilities",
+      "keywords": [
+        "infrastructure",
+        "water main*",
+        "sewer",
+        "utilit*",
+        "broadband",
+        "road widening",
+        "widening",
+        "interchange",
+        "I-40",
+        "I-440",
+        "Beltline",
+        "NCDOT",
+        "bridge*",
+        "repaving"
+      ]
+    },
+    {
+      "id": "economy",
+      "label": "Economy, Business & Jobs",
+      "keywords": [
+        "business*",
+        "small business*",
+        "retail",
+        "restaurant*",
+        "headquarters",
+        "jobs",
+        "employer*",
+        "economic development",
+        "incentive*",
+        "tourism",
+        "hotel*",
+        "grocery"
+      ]
+    },
+    {
+      "id": "equity",
+      "label": "Equity & Race",
+      "keywords": [
+        "equity",
+        "equitable",
+        "racial",
+        "racism",
+        "redlin*",
+        "Black residents",
+        "Black community",
+        "Latino",
+        "Hispanic",
+        "segregat*",
+        "Southeast Raleigh",
+        "underserved",
+        "disinvest*",
+        "environmental justice"
+      ]
+    },
+    {
+      "id": "institutions",
+      "label": "Schools, Campuses & Institutions",
+      "keywords": [
+        "school*",
+        "WCPSS",
+        "NC State",
+        "N.C. State",
+        "Shaw University",
+        "St. Augustine*",
+        "Meredith College",
+        "William Peace",
+        "campus",
+        "library",
+        "libraries",
+        "hospital*",
+        "community center*"
+      ]
+    },
+    {
+      "id": "culture",
+      "label": "Arts, Culture & Events",
+      "keywords": [
+        "art",
+        "arts",
+        "artist*",
+        "mural*",
+        "museum*",
+        "music venue*",
+        "amphitheater",
+        "festival*",
+        "public art",
+        "theater",
+        "theatre",
+        "cultural"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Matter Aggregator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+/* VOICE: a civic research desk — calm, exact, a newspaper graphics page about Raleigh's built environment.
+   IDEA: the planning office wall map beside a ledger of what the city is talking about, day by day.
+   PICTURE: the map of Raleigh's districts shaded by coverage, with stories pinned where they happen.
+   COLOUR and TYPE: white ground, ink, deep oak teal; data in one blue ramp (coverage) and one orange ramp (demographics). Libre Caslon + Inter.
+   LAYOUT: finding + key figures, one filter row, map with layer panel, heat ledger, trending, story list. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111416);--panel:light-dark(#f5f6f6,#1a1e21);--ink:light-dark(#14161a,#eceeef);--ink2:light-dark(#5b6166,#a0a7ad);
+ --rule:light-dark(#dfe2e4,#2c3236);--accent:light-dark(#0b5d63,#5fb3b9);--zero:light-dark(#f1f3f4,#1f2427);
+ --pos:light-dark(#257de0,#338ced);--neg:light-dark(#ec4647,#eb6263);--con:light-dark(#f47230,#e76624);--neu:light-dark(#9aa0a6,#7d858b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:24px;margin-bottom:6px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+.kicker{font-size:14px;color:var(--ink2);margin:0 0 6px}
+.finding{font-size:19px;max-width:70ch;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:22px;border-top:1px solid var(--rule)}
+.stat{padding:12px 16px 4px 0}.stat b{display:block;font:400 30px/1.1 "Libre Caslon Text",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat span{font-size:13px;color:var(--ink2)}
+.filters{position:sticky;top:0;z-index:1000;background:var(--bg);border-block:1px solid var(--rule);padding:10px max(4vw,16px)}
+.filters .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--rule);background:none;color:var(--ink);font:500 14px Inter,sans-serif;padding:0 12px;min-height:40px;cursor:pointer}
+.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+select,input[type=search],input[type=date]{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;min-height:40px;padding:0 10px}
+input[type=search]{flex:1 1 220px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px}
+.mapbox{position:relative;height:min(68vh,620px);min-height:380px;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+#map{position:absolute;inset:0;background:var(--panel)}
+.layers{display:grid;gap:10px;font-size:14px}
+.layers fieldset{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:0}
+.layers legend{font-weight:600;padding:0 4px}
+.layers label{display:flex;gap:8px;align-items:center;min-height:30px;cursor:pointer}
+.legend{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);margin-top:6px}
+.ramp{height:10px;flex:1;border-radius:3px}
+.trend{list-style:none;padding:0;margin:8px 0 0}
+.trend li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;padding:4px 0;cursor:pointer}
+.trend .bar{height:12px;background:var(--pos);border-radius:0 4px 4px 0}
+.trend .chg{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--accent);font-weight:600}
+.heat{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;padding:10px}
+.heat table{border-collapse:separate;border-spacing:2px;font-size:13px}
+.heat th{font-weight:500;text-align:left;white-space:nowrap;padding-right:8px;color:var(--ink2)}
+.heat td{width:18px;min-width:14px;height:20px;border-radius:3px;cursor:pointer}
+.heat td:hover{outline:2px solid var(--ink)}
+.heat thead th{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);height:56px;padding:0}
+.items{list-style:none;padding:0;margin:0}
+.items li{border-top:1px solid var(--rule);padding:12px 0}
+.items a{color:var(--ink);font-weight:600;text-decoration:none}.items a:hover{text-decoration:underline}
+.meta{font-size:13px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px}
+.chip{font-size:12px;border:1px solid var(--rule);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.tone{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.tone i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.note{font-size:14px;color:var(--ink2);max-width:75ch}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;z-index:2000;display:none;max-width:280px}
+.firstmention{background:var(--panel);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;display:none}
+.more{margin-top:10px;font:500 14px Inter,sans-serif;border:1px solid var(--rule);background:none;color:var(--ink);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+.leaflet-container{font:13px Inter,sans-serif;background:var(--panel)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p class="kicker">Real Matter Aggregator · Raleigh built-environment issues · in situ studio</p>
+ <h1 id="headline">What Raleigh is talking about, where, and since when</h1>
+ <p class="finding" id="finding">Loading the archive…</p>
+ <div class="stats" id="stats"></div>
+</div></header>
+
+<nav class="filters" aria-label="Filters"><div class="wrap">
+ <div class="seg" id="ranges" role="group" aria-label="Time range"></div>
+ <select id="topicSel" aria-label="Topic"><option value="">All topics</option></select>
+ <select id="typeSel" aria-label="Source type"><option value="">All source types</option></select>
+ <select id="toneSel" aria-label="Tone"><option value="">Any tone</option></select>
+ <input type="search" id="q" placeholder="Search headlines (e.g. BRT, Oberlin, missing middle)" aria-label="Search">
+</div></nav>
+
+<main>
+<section class="band"><div class="wrap grid">
+ <div>
+  <h2>Where the conversation is</h2>
+  <p class="note" id="mapnote">Each dot is a story tied to a named Raleigh place, or an official rezoning or development record. Stories that mention Raleigh in general are counted but not placed.</p>
+  <div class="mapbox"><div id="map" role="img" aria-label="Map of Raleigh showing where stories are located"></div></div>
+ </div>
+ <div class="layers">
+  <fieldset><legend>Shade areas by</legend>
+   <select id="shadeSel" aria-label="Shade areas by" style="width:100%"></select>
+   <div class="legend"><span id="lgLo">0</span><div class="ramp" id="lgRamp"></div><span id="lgHi"></span></div>
+  </fieldset>
+  <fieldset id="outlineSet"><legend>Boundary layers</legend></fieldset>
+  <fieldset><legend>Stories</legend>
+   <label><input type="checkbox" id="showDots" checked> Story dots (coloured by tone)</label>
+   <label><input type="checkbox" id="showHeat"> Heat blur</label>
+   <div class="meta" id="toneKey"></div>
+  </fieldset>
+  <div><h2>Trending</h2><p class="note">Stories in the last 7 days compared with the weekly average of the 4 weeks before. Click a topic to filter.</p><ul class="trend" id="trend"></ul></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Heat ledger: topics over time</h2>
+ <p class="note" id="heatnote">Darker cells mean more stories. Click a cell to list its stories.</p>
+ <div class="heat" id="heat"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2 id="listTitle">Stories</h2>
+ <div class="firstmention" id="first"></div>
+ <ul class="items" id="items"></ul>
+ <button class="more" id="more" type="button">Show more</button>
+</div></section>
+
+<footer class="band" style="border-top:1px solid var(--rule)"><div class="wrap note">
+ <p id="foot"></p>
+ <details><summary>How RMA works</summary>
+  <p>Every morning RMA reads local news and blog feeds, Google News searches (which surface the News &amp; Observer, Axios Raleigh, TBJ and others), YouTube channels, and the City of Raleigh's open rezoning and development-plan records. It keeps every item it collects in a permanent archive. Keyword rules tag each item with built-environment topics, look for named Raleigh places, and give a rough tone: positive, negative, contested (signs of disagreement or mixed signals) or neutral. Tone is an automated first pass, not a judgement. RMA collects and organizes; it does not summarize or conclude.</p>
+  <p>Boundaries: Citizen Advisory Councils, City Council districts, planning districts, registered neighborhoods and census tracts (demographic estimates) all come from City of Raleigh open data.</p>
+ </details>
+ <p id="health"></p>
+</div></footer>
+<div class="tip" id="tip"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet-heat.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BLUE = ["#cce3fd","#9dc8f7","#6aabf1","#338ced","#2370cd","#1757ac","#0e3d7e"];
+const ORANGE = ["#fde3d3","#fbc4a3","#f8a271","#f47230","#d9581b","#b04412","#82320d"];
+const TONE_VARS = ["--neu","--pos","--neg","--con"];
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const RANGES = [["7d",7],["30d",30],["90d",90],["1y",365],["All",0]];
+const DEMOG = {income:["Median household income","$"],renter_pct:["Renter households (%)","%"],black_pct:["Black residents (%)","%"],hispanic_pct:["Hispanic residents (%)","%"],density:["People per sq mi",""]};
+const localISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays = (iso,n) => { const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return localISO(d); };
+const fmtDate = iso => new Date(iso+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+
+const S = {range:30, topic:"", type:"", tone:"", q:"", cell:null, shade:"cov:cac", outlines:new Set(["cac"]), shown:40};
+let META, ITEMS = [], BOUNDS = {}, map, areaLayers = {}, dotLayer, heatLayer;
+const today = localISO(new Date());
+
+async function load(){
+  const [meta, items] = await Promise.all([fetch("data/meta.json").then(r=>r.json()), fetch("data/items.json").then(r=>r.json())]);
+  META = meta; ITEMS = items;
+  const ids = Object.keys(meta.layers);
+  const gjs = await Promise.all(ids.map(id => fetch(`data/boundaries/${id}.geojson`).then(r=>r.json()).catch(()=>null)));
+  ids.forEach((id,i) => { if (gjs[i]) BOUNDS[id] = gjs[i]; });
+  setup(); render();
+}
+
+function setup(){
+  $("#ranges").innerHTML = RANGES.map(([l,d]) => `<button type="button" data-d="${d}" aria-pressed="${d===S.range}">${l}</button>`).join("");
+  $("#ranges").onclick = e => { const b = e.target.closest("button"); if(!b) return; S.range = +b.dataset.d; S.cell = null; for (const x of $("#ranges").children) x.setAttribute("aria-pressed", x===b); render(); };
+  $("#topicSel").innerHTML += META.topics.map((t,i) => `<option value="${i}">${esc(t.label)}</option>`).join("");
+  const types = [...new Set(META.sources.map(s=>s.type))];
+  const TYPE_L = {news:"News",blog:"Blogs",video:"Video",aggregator:"Google News",civic:"City records"};
+  $("#typeSel").innerHTML += types.map(t => `<option value="${esc(t)}">${esc(TYPE_L[t]||t)}</option>`).join("");
+  $("#toneSel").innerHTML += META.tones.map((t,i) => `<option value="${i}">${esc(t[0].toUpperCase()+t.slice(1))}</option>`).join("");
+  for (const [id,ev] of [["#topicSel","topic"],["#typeSel","type"],["#toneSel","tone"]]) $(id).onchange = e => { S[ev] = e.target.value; S.cell = null; render(); };
+  let qt; $("#q").oninput = e => { clearTimeout(qt); qt = setTimeout(()=>{ S.q = e.target.value.trim(); S.cell=null; render(); }, 200); };
+  // shading options
+  const lay = META.layers;
+  $("#shadeSel").innerHTML = `<option value="">Nothing</option><optgroup label="Story count">` +
+    Object.keys(lay).filter(k=>BOUNDS[k]).map(k => `<option value="cov:${k}">Stories per ${esc(lay[k].replace(/\s*\(.*\)/,"").toLowerCase())}</option>`).join("") +
+    `</optgroup><optgroup label="Census tract demographics">` + Object.entries(DEMOG).map(([k,v]) => `<option value="dem:${k}">${esc(v[0])}</option>`).join("") + `</optgroup>`;
+  $("#shadeSel").value = S.shade;
+  $("#shadeSel").onchange = e => { S.shade = e.target.value; drawAreas(); };
+  $("#outlineSet").insertAdjacentHTML("beforeend", Object.keys(lay).filter(k=>BOUNDS[k]).map(k =>
+    `<label><input type="checkbox" value="${k}" ${S.outlines.has(k)?"checked":""}> ${esc(lay[k])}</label>`).join(""));
+  $("#outlineSet").onchange = e => { e.target.checked ? S.outlines.add(e.target.value) : S.outlines.delete(e.target.value); drawAreas(); };
+  $("#showDots").onchange = drawDots; $("#showHeat").onchange = drawDots;
+  $("#toneKey").innerHTML = META.tones.map((t,i)=>`<span class="tone"><i style="background:var(${TONE_VARS[i]})"></i>${esc(t)}</span>`).join("");
+  $("#more").onclick = () => { S.shown += 40; drawList(); };
+  // map: vector-only base so it works offline/in sandboxes; tiles are added when they can load
+  map = L.map("map", {zoomSnap:0.25, preferCanvas:true, scrollWheelZoom:false}).setView([35.82,-78.64], 11);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {attribution:"Base map © Esri, HERE, Garmin, OpenStreetMap", maxZoom:16, opacity:.7}).addTo(map);
+  if (BOUNDS.planning) map.fitBounds(L.geoJSON(BOUNDS.planning).getBounds(), {padding:[10,10]});
+}
+
+// ---------- filtering
+function inRange(it){ return !S.range || it.d >= addDays(today, -S.range+1); }
+function passes(it, {ignoreTopic=false, ignoreRange=false}={}){
+  if (!ignoreRange && !inRange(it)) return false;
+  if (!ignoreTopic && S.topic !== "" && !it.tp.includes(+S.topic)) return false;
+  if (S.type && META.sources[it.s].type !== S.type) return false;
+  if (S.tone !== "" && it.tn !== +S.tone) return false;
+  if (S.q){ const q = S.q.toLowerCase(); if (!(it.t.toLowerCase().includes(q) || it.x.toLowerCase().includes(q) || it.p.some(p=>p.n.toLowerCase().includes(q)))) return false; }
+  return true;
+}
+let F = [];
+function render(){
+  F = ITEMS.filter(it => passes(it));
+  S.shown = 40;
+  drawHeader(); drawAreas(); drawDots(); drawTrend(); drawHeat(); drawList();
+}
+
+// ---------- header
+function topicCounts(list){ const c = META.topics.map(()=>0); list.forEach(it=>it.tp.forEach(t=>c[t]++)); return c; }
+function drawHeader(){
+  const tc = topicCounts(F); const top = tc.indexOf(Math.max(...tc));
+  const areaC = {}; F.forEach(it => new Set(it.p.map(p=>p.a.cac).filter(Boolean)).forEach(a => areaC[a]=(areaC[a]||0)+1));
+  const topArea = Object.entries(areaC).sort((a,b)=>b[1]-a[1])[0];
+  const contested = F.filter(it=>it.tn===3).length;
+  const label = S.range ? `the last ${S.range} days` : "the whole archive";
+  $("#finding").textContent = F.length
+    ? `${META.topics[top].label} leads Raleigh's built-environment coverage in ${label}${topArea ? `, and the ${topArea[0]} CAC area is the most-mentioned part of the city` : ""}.`
+    : "No stories match these filters. Try a longer time range or clear the search.";
+  $("#stats").innerHTML = [
+    [F.length.toLocaleString(), `stories in ${label}`],
+    [F.length ? esc(META.topics[top].label.split(/[ ,&]/)[0]) : "–", "top topic"],
+    [topArea ? esc(topArea[0]) : "–", "most-mentioned CAC area"],
+    [F.length ? Math.round(100*contested/F.length)+"%" : "–", "read as contested"]
+  ].map(([b,s]) => `<div class="stat"><b title="${b}">${b}</b><span>${s}</span></div>`).join("");
+}
+
+// ---------- map
+const ramp = (cols, t) => cols[Math.min(cols.length-1, Math.max(0, Math.floor(t*cols.length)))];
+function drawAreas(){
+  Object.values(areaLayers).forEach(l => map.removeLayer(l)); areaLayers = {};
+  const [kind, key] = (S.shade||":").split(":");
+  const shadeLayer = kind==="cov" ? key : kind==="dem" ? "tract" : null;
+  let vals = {}, max = 0, min = 0, unit = "";
+  if (kind==="cov"){
+    F.forEach(it => new Set(it.p.map(p=>p.a[key]).filter(Boolean)).forEach(a => vals[a]=(vals[a]||0)+1));
+    max = Math.max(1, ...Object.values(vals));
+  } else if (kind==="dem"){
+    BOUNDS.tract.features.forEach(f => { const v = f.properties[key]; if (v!=null) vals[f.properties.name] = v; });
+    const vs = Object.values(vals); min = Math.min(...vs); max = Math.max(...vs); unit = DEMOG[key][1];
+  }
+  const cols = kind==="dem" ? ORANGE : BLUE;
+  const ids = new Set([...S.outlines, ...(shadeLayer?[shadeLayer]:[])]);
+  for (const id of ids){
+    if (!BOUNDS[id]) continue;
+    const shaded = id===shadeLayer;
+    areaLayers[id] = L.geoJSON(BOUNDS[id], {
+      style: f => { const v = vals[f.properties.name];
+        return {color: cssv("--ink2"), weight: id==="nbhd"||id==="tract" ? .6 : 1.4, opacity:.8,
+          fillOpacity: shaded ? (v ? .62 : .25) : 0,
+          fillColor: shaded ? (v ? ramp(cols, (v-min)/((max-min)||1)) : cssv("--zero")) : "transparent"}; },
+      onEachFeature: (f, l) => { const v = vals[f.properties.name];
+        const vt = !shaded ? "" : kind==="cov" ? ` · ${v||0} stor${v===1?"y":"ies"}` : v==null ? "" : ` · ${unit==="$"?"$"+Math.round(v).toLocaleString():Math.round(v).toLocaleString()+(unit==="%"?"%":"")}`;
+        l.bindTooltip(esc(f.properties.name)+vt, {sticky:true});
+        if (shaded && kind==="cov") l.on("click", () => { $("#q").value = ""; S.q=""; listArea(id, f.properties.name); }); }
+    }).addTo(map);
+  }
+  Object.values(areaLayers).forEach(l => l.bringToBack());
+  $("#lgRamp").style.background = shadeLayer ? `linear-gradient(90deg,${cols.join(",")})` : "transparent";
+  const fmt = v => unit==="$" ? "$"+Math.round(v/1000)+"k" : Math.round(v)+(unit==="%"?"%":"");
+  $("#lgLo").textContent = shadeLayer ? (kind==="cov" ? "0" : fmt(min)) : "";
+  $("#lgHi").textContent = shadeLayer ? (kind==="cov" ? `${max} stories` : fmt(max)) : "";
+}
+function drawDots(){
+  if (dotLayer) map.removeLayer(dotLayer); if (heatLayer) map.removeLayer(heatLayer);
+  const pts = []; dotLayer = L.layerGroup();
+  F.forEach(it => it.p.forEach(p => {
+    pts.push([p.lat, p.lon, .6]);
+    const jitter = p.x ? 0 : (parseInt(it.id.slice(0,4),16)%100-50)/60000;
+    L.circleMarker([p.lat+jitter, p.lon-jitter], {radius: p.x?4:6, weight:1.5, color:cssv("--bg"), fillColor:cssv(TONE_VARS[it.tn]), fillOpacity:.9})
+      .bindPopup(`<b>${esc(it.t)}</b><br>${esc(META.sources[it.s].name)} · ${esc(fmtDate(it.d))}<br>${esc(p.n)}<br><a href="${esc(it.u)}" target="_blank" rel="noopener">Open source</a>`)
+      .addTo(dotLayer);
+  }));
+  if ($("#showDots").checked) dotLayer.addTo(map);
+  if ($("#showHeat").checked && L.heatLayer) heatLayer = L.heatLayer(pts, {radius:28, blur:22, minOpacity:.25, gradient:{.2:BLUE[1],.5:BLUE[3],.8:BLUE[5],1:BLUE[6]}}).addTo(map);
+}
+
+// ---------- trending (always relative to today, ignores range and topic filters)
+function drawTrend(){
+  const base = ITEMS.filter(it => passes(it, {ignoreTopic:true, ignoreRange:true}));
+  const w1 = addDays(today,-6), w0 = addDays(today,-34);
+  const now = META.topics.map(()=>0), prior = META.topics.map(()=>0);
+  base.forEach(it => { if (it.d >= w1) it.tp.forEach(t=>now[t]++); else if (it.d >= w0) it.tp.forEach(t=>prior[t]++); });
+  const rows = META.topics.map((t,i) => ({i, label:t.label, now:now[i], avg:prior[i]/4})).filter(r=>r.now>0)
+    .map(r => ({...r, chg: r.avg ? (r.now-r.avg)/r.avg : null})).sort((a,b)=>b.now-a.now).slice(0,8);
+  const max = Math.max(1, ...rows.map(r=>r.now));
+  $("#trend").innerHTML = rows.length ? rows.map(r => `<li data-i="${r.i}" title="${r.now} this week vs ${r.avg.toFixed(1)}/week before">
+    <span>${esc(r.label)}</span><div class="bar" style="width:${100*r.now/max}%"></div>
+    <span class="chg ${r.chg>0.5||r.chg===null?"up":""}">${r.now} ${r.chg===null?"new":(r.chg>=0?"+":"")+Math.round(100*r.chg)+"%"}</span></li>`).join("")
+    : `<li>No stories in the last 7 days for these filters.</li>`;
+  $("#trend").onclick = e => { const li = e.target.closest("li[data-i]"); if (!li) return; S.topic = li.dataset.i; $("#topicSel").value = S.topic; S.cell=null; render(); };
+}
+
+// ---------- heat ledger
+function bins(){
+  let start = S.range ? addDays(today,-S.range+1) : (META.first_date||today).slice(0,10);
+  const span = (new Date(today) - new Date(start))/864e5 + 1;
+  const unit = span <= 62 ? "day" : span <= 420 ? "week" : "month";
+  const keyOf = iso => unit==="day" ? iso : unit==="week" ? (()=>{ const d=new Date(iso+"T12:00:00"); d.setDate(d.getDate()-((d.getDay()+6)%7)); return localISO(d); })() : iso.slice(0,7);
+  const keys = []; let cur = start;
+  while (cur <= today){ const k = keyOf(cur); if (keys[keys.length-1]!==k) keys.push(k); cur = addDays(cur, unit==="month"?1:unit==="week"?1:1); }
+  return {unit, keys, keyOf};
+}
+function drawHeat(){
+  const {unit, keys, keyOf} = bins();
+  const base = ITEMS.filter(it => passes(it, {ignoreTopic:true}));
+  const kidx = Object.fromEntries(keys.map((k,i)=>[k,i]));
+  const M = META.topics.map(()=>keys.map(()=>0));
+  base.forEach(it => { const j = kidx[keyOf(it.d)]; if (j!=null) it.tp.forEach(t=>M[t][j]++); });
+  const max = Math.max(1, ...M.flat());
+  const order = META.topics.map((t,i)=>i).sort((a,b)=>M[b].reduce((x,y)=>x+y,0)-M[a].reduce((x,y)=>x+y,0));
+  const lab = k => unit==="month" ? new Date(k+"-15T12:00:00").toLocaleDateString(undefined,{month:"short",year:"2-digit"}) : new Date(k+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});
+  const every = Math.ceil(keys.length/30);
+  $("#heatnote").textContent = `One column per ${unit}. Darker cells mean more stories (darkest = ${max}). Click a cell to list its stories; topics are sorted by total coverage.`;
+  $("#heat").innerHTML = `<table><thead><tr><th></th>${keys.map((k,i)=>`<th scope="col">${i%every===0?esc(lab(k)):""}</th>`).join("")}</tr></thead><tbody>` +
+    order.map(t => `<tr><th scope="row">${esc(META.topics[t].label)}</th>${M[t].map((v,j)=>
+      `<td data-t="${t}" data-k="${keys[j]}" data-v="${v}" style="background:${v?ramp(BLUE,v/max*0.999):cssv("--zero")}"></td>`).join("")}</tr>`).join("") + `</tbody></table>`;
+  const tip = $("#tip");
+  $("#heat").onmousemove = e => { const c = e.target.closest("td"); if (!c){ tip.style.display="none"; return; }
+    tip.textContent = `${META.topics[c.dataset.t].label} · ${unit==="day"?"":unit+" of "}${lab(c.dataset.k)}: ${c.dataset.v} stor${c.dataset.v==="1"?"y":"ies"}`;
+    tip.style.display="block"; tip.style.left = Math.min(e.clientX+12, innerWidth-290)+"px"; tip.style.top = (e.clientY+14)+"px"; };
+  $("#heat").onmouseleave = () => tip.style.display="none";
+  $("#heat").onclick = e => { const c = e.target.closest("td"); if (!c || c.dataset.v==="0") return;
+    S.cell = {t:+c.dataset.t, k:c.dataset.k, keyOf, label:`${META.topics[c.dataset.t].label}, ${unit==="day"?"":unit+" of "}${lab(c.dataset.k)}`};
+    S.shown = 40; drawList(); $("#listTitle").scrollIntoView({behavior:"smooth"}); };
+}
+
+// ---------- list
+let AREA = null;
+function listArea(layer, name){ AREA = {layer, name}; S.cell = null; S.shown = 40; drawList(); $("#listTitle").scrollIntoView({behavior:"smooth"}); }
+function drawList(){
+  let L2 = F, title = "Stories";
+  if (S.cell){ L2 = ITEMS.filter(it => passes(it,{ignoreTopic:true}) && it.tp.includes(S.cell.t) && S.cell.keyOf(it.d)===S.cell.k); title = `Stories: ${S.cell.label}`; AREA = null; }
+  else if (AREA){ L2 = F.filter(it => it.p.some(p=>p.a[AREA.layer]===AREA.name)); title = `Stories in ${AREA.name}`; }
+  $("#listTitle").innerHTML = esc(title) + (S.cell||AREA ? ` <button class="more" id="clr" type="button">Show all</button>` : "");
+  if ($("#clr")) $("#clr").onclick = () => { S.cell = null; AREA = null; drawList(); };
+  // first mention: search across the entire archive, ignoring the time range
+  const fm = $("#first");
+  if (S.q){ const all = ITEMS.filter(it => passes(it,{ignoreRange:true})); const first = all[all.length-1];
+    fm.style.display = "block";
+    fm.textContent = first ? `“${S.q}” appears in ${all.length} archived stor${all.length===1?"y":"ies"}. First mention in the archive: ${fmtDate(first.d)}, ${META.sources[first.s].name}: ${first.t}` : `“${S.q}” does not appear in the archive yet.`;
+  } else fm.style.display = "none";
+  $("#items").innerHTML = L2.slice(0, S.shown).map(it => `<li>
+    <a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(it.t)}</a>
+    <div class="meta"><span>${esc(fmtDate(it.d))}</span><span>${esc(META.sources[it.s].name)}</span>
+      <span class="tone"><i style="background:var(${TONE_VARS[it.tn]})"></i>${esc(META.tones[it.tn])}</span>
+      ${it.tp.map(t=>`<span class="chip">${esc(META.topics[t].label)}</span>`).join("")}
+      ${[...new Set(it.p.map(p=>p.a.cac).filter(Boolean))].map(a=>`<span class="chip">CAC: ${esc(a)}</span>`).join("")}
+      ${it.p.filter(p=>!p.x).slice(0,3).map(p=>`<span class="chip">${esc(p.n)}</span>`).join("")}</div></li>`).join("") || `<li class="note">Nothing matches.</li>`;
+  $("#more").style.display = L2.length > S.shown ? "" : "none";
+  $("#foot").textContent = `Archive: ${META.total_archived.toLocaleString()} items collected, ${ITEMS.length.toLocaleString()} about Raleigh's built environment. Updated ${new Date(META.generated).toLocaleString()}.`;
+  const bad = Object.entries(META.source_health).filter(([,v])=>v.status!=="ok").map(([k])=>k);
+  $("#health").textContent = bad.length ? `Sources that failed on the last run: ${bad.join(", ")}.` : "All sources responded on the last run.";
+}
+
+load().catch(e => { $("#finding").textContent = "Could not load the data files: " + e.message; });
+}
+</script>
+</body>
+</html>

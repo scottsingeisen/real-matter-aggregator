@@ -14,6 +14,7 @@ rma/collect.py        fetch everything new  -> data/rma.db (SQLite archive, kept
 rma/tag.py            Raleigh relevance, topics, places, tone  (re-run any time to re-tag the archive)
 rma/export.py         write docs/data/*.json for the dashboard
 rma/geo.py            download boundary layers; geocode places
+rma/cluster.py        group headlines from different outlets that report the same story
 docs/index.html       the dashboard (static; served by GitHub Pages)
 .github/workflows/daily.yml   runs collect -> tag -> export every morning and commits the results
 ```
@@ -36,6 +37,10 @@ python3 -m http.server 8765 -d docs    # open http://localhost:8765
 - **Add a topic or keyword:** edit `config/topics.json`, then `python3 rma/tag.py && python3 rma/export.py`. The whole archive is re-tagged.
 - **Add a place:** add it to `config/places.json` (without `lat`/`lon`), then `python3 rma/geo.py --geocode`.
 
+## Repeated stories
+
+When several outlets run the same story within a few days, RMA groups them. The dashboard counts each story once by default ("Count each story once") and lists the other outlets under it; untick the box to count every article, which shows how loudly a story was covered. Grouping is deliberately cautious: it may miss a repeat, but it should not merge two different stories. City records are never grouped.
+
 ## Map layers
 
 Citizen Advisory Councils, City Council districts, planning districts, registered neighborhoods and census tracts (with demographic estimates: income, renter share, race and ethnicity, density), all from City of Raleigh open data. Any layer can be outlined, and any one layer can be shaded by story count or by a demographic measure.
@@ -45,4 +50,5 @@ Citizen Advisory Councils, City Council districts, planning districts, registere
 - Tone is keyword-based: a rough first pass, not a judgement.
 - Google News gives headlines only; paywalled stories (N&O, TBJ, Axios Pro) stay paywalled.
 - Places are found by name; street addresses inside article text are not yet geocoded.
+- Story grouping matches headline wording, so a repeat that is worded very differently stays separate.
 - Not yet collected: email newsletters, Reddit, council agendas and minutes (see roadmap).

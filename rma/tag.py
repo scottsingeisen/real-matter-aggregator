@@ -47,7 +47,11 @@ POS = kw_pattern(["approve*", "approval", "celebrat*", "opens", "opened", "openi
 NEG = kw_pattern(["crash*", "killed", "deaths", "fatal*", "dies", "died", "flood*", "evict*", "displac*", "demolish*",
                   "demolition", "closure*", "closing", "shut*", "delay*", "cut", "cuts", "shortage*", "crisis",
                   "declin*", "lawsuit*", "sue", "sued", "danger*", "unsafe", "violat*", "fail*", "loses", "lost",
-                  "rising costs", "skyrocket*", "struggl*", "blight*", "vacant", "deni*"])
+                  "rising costs", "skyrocket*", "struggl*", "blight*", "vacant", "deni*",
+                  "shot", "shooting*", "injur*", "struck", "hit-and-run", "deadly", "dead", "death", "assault*",
+                  "robber*", "stabb*", "homicide", "murder*", "fire", "fires", "collapse*", "leak*", "outage*",
+                  "spill*", "contaminat*", "losing", "suffer*", "backlog*", "costs push", "priced out",
+                  "consider leaving", "unaffordab*", "barricad*"])
 CONTEST = kw_pattern(["oppos*", "pushback", "push back", "pushes back", "debate*", "divided", "divisive", "controvers*",
                       "contentious", "appeal*", "protest*", "critics", "criticiz*", "concerns", "backlash", "split vote",
                       "fight*", "battle*", "clash*", "petition*", "disput*", "objections", "versus", "vs."])

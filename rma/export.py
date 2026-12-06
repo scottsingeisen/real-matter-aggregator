@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DOCS_DATA, db, load_json, now_iso  # noqa: E402
+from cluster import group  # noqa: E402
 from geo import LAYERS, AreaIndex  # noqa: E402
 
 
@@ -34,6 +35,17 @@ def main():
             "tn": tones.index(r["tone"] or "neutral"), "p": places,
             "x": (r["summary"] or "")[:280],
         })
+    # one story, many outlets: mark repeats with "g" = the id of the story's first item
+    groups = group([{"id": it["id"], "title": it["t"], "date": it["d"] or "1970-01-01",
+                     "civic": sources[it["s"]]["type"] == "civic" or sources[it["s"]]["name"].startswith("City of Raleigh (YouTube")}
+                    for it in items])
+    sizes = {}
+    for g in groups.values():
+        sizes[g] = sizes.get(g, 0) + 1
+    for it in items:
+        g = groups[it["id"]]
+        if sizes[g] > 1:
+            it["g"] = g
     DOCS_DATA.mkdir(parents=True, exist_ok=True)
     (DOCS_DATA / "items.json").write_text(json.dumps(items, separators=(",", ":"), ensure_ascii=False))
     last_runs = {row["source_id"]: dict(row) for row in con.execute(
@@ -49,7 +61,7 @@ def main():
         "source_health": {k: {"status": v["status"], "ts": v["ts"]} for k, v in last_runs.items()},
     }
     (DOCS_DATA / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
-    print(f"exported {len(items)} items")
+    print(f"exported {len(items)} items as {len(sizes)} stories")
 
 
 if __name__ == "__main__":

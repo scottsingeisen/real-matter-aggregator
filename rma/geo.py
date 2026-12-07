@@ -2,6 +2,7 @@
 
   python3 rma/geo.py --boundaries   # download City of Raleigh boundary layers to docs/data/boundaries/
   python3 rma/geo.py --geocode      # fill missing coordinates in config/places.json (OpenStreetMap Nominatim)
+  python3 rma/geo.py --streets      # build data/streets.json from Wake County street centerlines
 """
 import argparse
 import json
@@ -170,12 +171,94 @@ def geocode_places():
     path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n")
 
 
+# ------------------------------------------------------------ streets
+WAKE_STREETS = "https://maps.wake.gov/arcgis/rest/services/Transportation/Transportation/MapServer/1"
+STREETS_PATH = Path(__file__).resolve().parent.parent / "data" / "streets.json"
+STYPES = {"rd": "Rd", "road": "Rd", "st": "St", "street": "St", "ave": "Ave", "avenue": "Ave", "av": "Ave",
+          "dr": "Dr", "drive": "Dr", "blvd": "Blvd", "boulevard": "Blvd", "ln": "Ln", "lane": "Ln",
+          "ct": "Ct", "court": "Ct", "pl": "Pl", "place": "Pl", "pkwy": "Pkwy", "parkway": "Pkwy",
+          "cir": "Cir", "circle": "Cir", "trl": "Trl", "trail": "Trl", "way": "Way", "ter": "Ter",
+          "terrace": "Ter", "hwy": "Hwy", "highway": "Hwy", "expy": "Expy", "expressway": "Expy", "loop": "Loop"}
+LONG_STREET_KM = 2.5      # longer streets are only placed where most of their length lies in one CAC
+DOMINANT_SHARE = 0.75
+MEDIUM_STREET_KM = 8.0
+
+
+def _km(lat1, lon1, lat2, lon2):
+    import math
+    return math.hypot((lat2 - lat1) * 111.0, (lon2 - lon1) * 111.0 * math.cos(math.radians(lat1)))
+
+
+def download_streets():
+    """Raleigh street index: per street, address-range segments, intersection nodes and a fair 'place' point."""
+    idx = AreaIndex()
+    s, w, n, e = 35.66, -78.84, 36.0, -78.45
+    feats, offset = [], 0
+    while True:
+        q = {"where": "1=1", "geometry": f"{w},{s},{e},{n}", "geometryType": "esriGeometryEnvelope", "inSR": 4326,
+             "spatialRel": "esriSpatialRelIntersects", "outFields": "STNAME,STYPE,FRLEFT,TOLEFT,FRRIGHT,TORIGHT",
+             "outSR": 4326, "geometryPrecision": 5, "f": "json", "resultOffset": offset, "resultRecordCount": 2000,
+             "orderByFields": "OBJECTID"}
+        page = fetch_json(WAKE_STREETS + "/query?" + urllib.parse.urlencode(q), timeout=120)
+        got = page.get("features", [])
+        feats += got
+        print(f"  {len(feats)} segments", end="\r")
+        if len(got) < 2000:
+            break
+        offset += 2000
+    streets = {}
+    for f in feats:
+        a, g = f["attributes"], f.get("geometry")
+        name, typ = (a.get("STNAME") or "").strip(), STYPES.get((a.get("STYPE") or "").strip().lower())
+        if not name or not typ or not g or not g.get("paths"):
+            continue
+        pts = [p for path in g["paths"] for p in path]
+        mid = pts[len(pts) // 2]
+        lat, lon = mid[1], mid[0]
+        areas = idx.lookup(lat, lon)
+        if "planning" not in areas:          # keep segments inside Raleigh's planning jurisdiction
+            continue
+        nums = [x for x in (a.get("FRLEFT"), a.get("TOLEFT"), a.get("FRRIGHT"), a.get("TORIGHT")) if x]
+        length = sum(_km(p[1], p[0], q2[1], q2[0]) for path in g["paths"] for p, q2 in zip(path, path[1:]))
+        st = streets.setdefault(f"{name.lower()}|{typ}", {"name": f"{name.title()} {typ}", "seg": [], "nodes": set()})
+        st["seg"].append([min(nums) if nums else 0, max(nums) if nums else 0, round(lat, 5), round(lon, 5),
+                          round(length, 3), areas.get("cac", "")])
+        for path in g["paths"]:
+            for p in (path[0], path[-1]):
+                st["nodes"].add(f"{p[1]:.4f},{p[0]:.4f}")
+    out = {}
+    for key, st in streets.items():
+        segs = st["seg"]
+        total = sum(x[4] for x in segs) or 1e-6
+        lats, lons = [x[2] for x in segs], [x[3] for x in segs]
+        span = _km(min(lats), min(lons), max(lats), max(lons))
+        by_cac = {}
+        for x in segs:
+            by_cac[x[5]] = by_cac.get(x[5], 0) + x[4]
+        cac, share = max(by_cac.items(), key=lambda kv: kv[1])
+        share /= total
+        place = None
+        # short street: its centre. Medium (<= 8 km) or mostly-in-one-CAC street: the centre of its part in that CAC.
+        if span <= LONG_STREET_KM or span <= MEDIUM_STREET_KM or share >= DOMINANT_SHARE:
+            pick = segs if span <= LONG_STREET_KM else [x for x in segs if x[5] == cac]
+            w8 = sum(x[4] for x in pick) or 1e-6
+            place = [round(sum(x[2] * x[4] for x in pick) / w8, 5), round(sum(x[3] * x[4] for x in pick) / w8, 5)]
+        out[key] = {"name": st["name"], "span_km": round(span, 2), "place": place,
+                    "seg": [x[:4] for x in segs if x[1]], "nodes": sorted(st["nodes"])}
+    STREETS_PATH.write_text(json.dumps(out, separators=(",", ":")))
+    placed = sum(1 for v in out.values() if v["place"])
+    print(f"\n  {len(out)} Raleigh streets ({placed} placeable without an address or cross street) -> {STREETS_PATH.name}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--boundaries", action="store_true")
     ap.add_argument("--geocode", action="store_true")
+    ap.add_argument("--streets", action="store_true")
     a = ap.parse_args()
     if a.boundaries:
         download_boundaries()
     if a.geocode:
         geocode_places()
+    if a.streets:
+        download_streets()

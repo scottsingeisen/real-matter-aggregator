@@ -306,7 +306,7 @@ function drawDots(){
     pts.push([p.lat, p.lon, .6]);
     const jitter = p.x ? 0 : (parseInt(it.id.slice(0,4),16)%100-50)/60000;
     L.circleMarker([p.lat+jitter, p.lon-jitter], {radius: it.tn ? 7 : 3.5, weight: it.tn ? 2 : 1, color:ring, fillColor:fills[it.tn], fillOpacity: it.tn ? .95 : .8})
-      .bindPopup(`<b>${esc(it.t)}</b><br>${esc(META.sources[it.s].name)} · ${esc(fmtDate(it.d))}<br>${esc(p.n)}<br><a href="${esc(it.u)}" target="_blank" rel="noopener">Open source</a>`)
+      .bindPopup(`<b>${esc(it.t)}</b><br>${esc(META.sources[it.s].name)} · ${esc(fmtDate(it.d))}<br>${esc(p.n)}${p.ap ? " (approximate: placed along the road, no address or cross street given)" : ""}<br><a href="${esc(it.u)}" target="_blank" rel="noopener">Open source</a>`)
       .addTo(dotLayer);
   }));
   if ($("#showDots").checked) dotLayer.addTo(map);

@@ -13,7 +13,7 @@
     {
       "name": "Glenwood South",
       "aliases": [],
-      "kind": "district",
+      "kind": "corridor",
       "lat": 35.78544,
       "lon": -78.64735
     },
@@ -22,7 +22,7 @@
       "aliases": [
         "Fayetteville St"
       ],
-      "kind": "street",
+      "kind": "corridor",
       "lat": 35.77893,
       "lon": -78.63917
     },
@@ -120,7 +120,7 @@
       "aliases": [
         "Hillsborough St"
       ],
-      "kind": "street",
+      "kind": "corridor",
       "lat": 35.79157,
       "lon": -78.681
     },
@@ -382,7 +382,7 @@
       "aliases": [
         "Peace St"
       ],
-      "kind": "street",
+      "kind": "corridor",
       "lat": 35.78814,
       "lon": -78.64023
     },
@@ -391,7 +391,7 @@
       "aliases": [
         "Person St"
       ],
-      "kind": "street",
+      "kind": "corridor",
       "lat": 35.77915,
       "lon": -78.63488
     },

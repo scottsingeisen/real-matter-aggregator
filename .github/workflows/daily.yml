@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       refresh_boundaries:
-        description: "Also re-download City of Raleigh boundary layers"
+        description: "Also re-download City of Raleigh boundary layers and Wake County streets"
         type: boolean
         default: false
 
@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Refresh boundaries
         if: ${{ inputs.refresh_boundaries }}
-        run: python3 rma/geo.py --boundaries
+        run: python3 rma/geo.py --boundaries --streets
       - name: Collect
         run: python3 rma/collect.py
       - name: Tag

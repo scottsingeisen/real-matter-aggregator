@@ -28,7 +28,7 @@ def main():
             ck = (round(p["lat"], 5), round(p["lon"], 5))
             if ck not in cache:
                 cache[ck] = areas.lookup(*ck)
-            places.append({"n": p["name"], "lat": ck[0], "lon": ck[1], "a": cache[ck], **({"x": 1} if p.get("exact") else {})})
+            places.append({"n": p["name"], "lat": ck[0], "lon": ck[1], "a": cache[ck], **({"x": 1} if p.get("exact") else {}), **({"st": 1} if p.get("street") else {}), **({"ap": 1} if p.get("approx") else {})})
         items.append({
             "id": r["id"], "t": r["title"], "u": r["url"], "d": (r["published"] or "")[:10],
             "s": sindex[key], "tp": [tindex[t] for t in json.loads(r["topics"]) if t in tindex],

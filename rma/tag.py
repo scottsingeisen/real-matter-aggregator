@@ -83,8 +83,78 @@ def compile_gazetteer():
     return out
 
 
+# ------------------------------------------------------------ streets, addresses and intersections
+STREETS_FILE = Path(__file__).resolve().parent.parent / "data" / "streets.json"
+SUFFIX = (r"Road|Rd|Street|St|Avenue|Ave|Av|Drive|Dr|Boulevard|Blvd|Lane|Ln|Court|Ct|Place|Pl|Parkway|Pkwy|"
+          r"Circle|Cir|Trail|Trl|Way|Terrace|Ter|Highway|Hwy|Expressway|Expy|Loop")
+STREET_RE = re.compile(
+    r"(?:(?<![\d,.$])(\d{2,5})\s+(?:block\s+of\s+)?)?"                    # optional house number / block
+    r"((?:[A-Z0-9][\w'’.-]*\s+){1,4}?)"                                    # 1-4 capitalised words
+    r"(" + SUFFIX + r")\b\.?(?!\s*[A-Z][a-z]+'s)")                          # suffix, not "St. Augustine's"
+DIRS = {"n", "s", "e", "w", "n.", "s.", "e.", "w.", "north", "south", "east", "west"}
+CONNECTORS = {"the", "on", "at", "near", "in", "and", "of", "a", "to", "from", "along", "crossing"}
+NOT_STREETS = {"raleigh", "wake", "downtown", "city", "main"}   # too generic to place on their own
+
+
+class StreetIndex:
+    def __init__(self, skip_names=()):
+        self.s = json.loads(STREETS_FILE.read_text()) if STREETS_FILE.exists() else {}
+        # corridors with a well-known meaning (Fayetteville St = downtown) keep their curated point
+        skip = {n.lower().replace("street", "st").replace("avenue", "ave") for n in skip_names}
+        self.s = {k: v for k, v in self.s.items() if v["name"].lower() not in skip}
+        self.nodes = {k: set(v["nodes"]) for k, v in self.s.items()}
+
+    def _key(self, words, suffix):
+        from geo import STYPES
+        typ = STYPES.get(suffix.lower().rstrip("."))
+        ws = [w.strip(".,'’").lower() for w in words.split()]
+        for i in range(len(ws)):                      # longest trailing run of words that names a real street
+            cand = [w for w in ws[i:] if w not in DIRS]
+            if not cand or cand[0] in CONNECTORS or (len(cand) == 1 and cand[0] in NOT_STREETS):
+                continue
+            name = " ".join(cand)
+            for variant in (name, name + "s", name[:-1] if name.endswith("s") else None):
+                if variant and f"{variant}|{typ}" in self.s:
+                    return f"{variant}|{typ}"
+        return None
+
+    def find(self, text):
+        """-> list of places: an address, an intersection, or a street that is short / mostly in one CAC."""
+        if not self.s:
+            return []
+        hits = []
+        for m in STREET_RE.finditer(text):
+            key = self._key(m.group(2), m.group(3))
+            if key and key not in [h[0] for h in hits]:
+                hits.append((key, int(m.group(1)) if m.group(1) else None))
+        out, used = [], set()
+        for key, num in hits:                          # 1) house number on a segment's address range
+            if num:
+                for lo, hi, lat, lon in self.s[key]["seg"]:
+                    if lo <= num <= hi:
+                        out.append({"name": f"{num} block, {self.s[key]['name']}", "lat": lat, "lon": lon, "street": 1})
+                        used.add(key)
+                        break
+        keys = [k for k, _ in hits]
+        for i, a in enumerate(keys):                   # 2) two named streets that meet
+            for b in keys[i + 1:]:
+                if a in used and b in used:
+                    continue
+                common = self.nodes[a] & self.nodes[b]
+                if common:
+                    lat, lon = map(float, sorted(common)[0].split(","))
+                    out.append({"name": f"{self.s[a]['name']} & {self.s[b]['name']}", "lat": lat, "lon": lon, "street": 1})
+                    used |= {a, b}
+        for key in keys:                               # 3) the street alone, only if that is not misleading
+            if key not in used and self.s[key]["place"]:
+                lat, lon = self.s[key]["place"]
+                out.append({"name": self.s[key]["name"], "lat": lat, "lon": lon, "street": 1, "approx": 1})
+        return out
+
+
 def tag_all():
     gaz = compile_gazetteer()
+    streets = StreetIndex([g["name"] for g, _ in gaz if g.get("kind") == "corridor"])
     con = db()
     rows = con.execute("SELECT id, source_type, title, summary, raw FROM items").fetchall()
     stats = {"raleigh": 0, "topical": 0, "placed": 0}
@@ -104,8 +174,9 @@ def tag_all():
         strong_place = False
         for g, pat in gaz:
             if pat.search(text):
-                places.append({"name": g["name"], "lat": g["lat"], "lon": g["lon"]})
                 strong_place |= not g.get("weak")
+                if g.get("kind") != "street":   # roads are placed from the street index (address/intersection), not one point
+                    places.append({"name": g["name"], "lat": g["lat"], "lon": g["lon"]})
         is_raleigh = (r["source_type"] == "civic" or bool(RALEIGH.search(text)) or strong_place
                       or not raw.get("require_raleigh", True))
         if not is_raleigh:
@@ -113,6 +184,8 @@ def tag_all():
         # "Relevant" = shown on the dashboard: about Raleigh AND on a core built-environment topic,
         # or on a secondary topic (governance, business, schools, arts) while naming a specific Raleigh place.
         relevant = is_raleigh and bool(set(topics) - SECONDARY or (topics and places))
+        if relevant and r["source_type"] != "civic":
+            places += streets.find(text)
         tone, tone_hits = ("neutral", {}) if r["source_type"] == "civic" else tone_of(text)
         con.execute("UPDATE items SET raleigh=?, relevant=?, topics=?, places=?, tone=?, tone_hits=? WHERE id=?",
                     (int(is_raleigh), int(relevant), json.dumps(topics), json.dumps(places), tone, json.dumps(tone_hits), r["id"]))

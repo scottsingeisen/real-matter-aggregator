@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T22:22:01+00:00",
+ "generated": "2026-12-10T01:29:10+00:00",
  "topics": [
   {
    "id": "housing",
@@ -78,8 +78,32 @@
  ],
  "sources": [
   {
+   "name": "ABC11",
+   "type": "news"
+  },
+  {
    "name": "WRAL",
    "type": "news"
+  },
+  {
+   "name": "SuaraGarut.ID",
+   "type": "aggregator"
+  },
+  {
+   "name": "Demokratis.co.id",
+   "type": "aggregator"
+  },
+  {
+   "name": "SSBCrack",
+   "type": "aggregator"
+  },
+  {
+   "name": "CBS 17",
+   "type": "news"
+  },
+  {
+   "name": "Hoodline",
+   "type": "aggregator"
   },
   {
    "name": "Wisevoter",
@@ -90,7 +114,11 @@
    "type": "aggregator"
   },
   {
-   "name": "WUNC News",
+   "name": "City of Raleigh (YouTube)",
+   "type": "video"
+  },
+  {
+   "name": "RaleighNC.gov",
    "type": "aggregator"
   },
   {
@@ -98,32 +126,20 @@
    "type": "aggregator"
   },
   {
+   "name": "City of Raleigh: Development plans",
+   "type": "civic"
+  },
+  {
+   "name": "WUNC News",
+   "type": "aggregator"
+  },
+  {
    "name": "WOAY-TV",
    "type": "aggregator"
   },
   {
-   "name": "City of Raleigh (YouTube)",
-   "type": "video"
-  },
-  {
-   "name": "CBS 17",
-   "type": "news"
-  },
-  {
    "name": "WRAL",
    "type": "aggregator"
-  },
-  {
-   "name": "Hoodline",
-   "type": "aggregator"
-  },
-  {
-   "name": "ABC11",
-   "type": "news"
-  },
-  {
-   "name": "City of Raleigh: Development plans",
-   "type": "civic"
   },
   {
    "name": "Yahoo",
@@ -219,10 +235,6 @@
   },
   {
    "name": "Globest",
-   "type": "aggregator"
-  },
-  {
-   "name": "RaleighNC.gov",
    "type": "aggregator"
   },
   {
@@ -553,7 +565,7 @@
   "nbhd": "Registered neighborhoods",
   "tract": "Census tracts (with demographics)"
  },
- "total_archived": 7676,
+ "total_archived": 7791,
  "first_date": "2013-10-22T12:00:00+00:00",
  "source_health": {
   "gn00-202611": {
@@ -1998,115 +2010,115 @@
   },
   "indy": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:19+00:00"
+   "ts": "2026-12-10T01:28:37+00:00"
   },
   "raleighmag": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:21+00:00"
+   "ts": "2026-12-10T01:28:39+00:00"
   },
   "tbb": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:21+00:00"
+   "ts": "2026-12-10T01:28:40+00:00"
   },
   "wral": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:21+00:00"
+   "ts": "2026-12-10T01:28:40+00:00"
   },
   "wunc": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:21+00:00"
+   "ts": "2026-12-10T01:28:40+00:00"
   },
   "cbs17": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:21+00:00"
+   "ts": "2026-12-10T01:28:40+00:00"
   },
   "abc11": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:22+00:00"
+   "ts": "2026-12-10T01:28:41+00:00"
   },
   "ncnewsline": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:22+00:00"
+   "ts": "2026-12-10T01:28:41+00:00"
   },
   "wakeup": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:23+00:00"
+   "ts": "2026-12-10T01:28:41+00:00"
   },
   "yt-citynerd": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:23+00:00"
+   "ts": "2026-12-10T01:28:41+00:00"
   },
   "yt-raleigh": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:23+00:00"
+   "ts": "2026-12-10T01:28:41+00:00"
   },
   "gn00": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:23+00:00"
+   "ts": "2026-12-10T01:28:42+00:00"
   },
   "gn01": {
-   "status": "error",
-   "ts": "2026-12-08T22:21:34+00:00"
+   "status": "ok",
+   "ts": "2026-12-10T01:28:43+00:00"
   },
   "gn02": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:35+00:00"
+   "ts": "2026-12-10T01:28:45+00:00"
   },
   "gn03": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:36+00:00"
+   "ts": "2026-12-10T01:28:46+00:00"
   },
   "gn04": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:38+00:00"
+   "ts": "2026-12-10T01:28:47+00:00"
   },
   "gn05": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:39+00:00"
+   "ts": "2026-12-10T01:28:49+00:00"
   },
   "gn06": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:40+00:00"
+   "ts": "2026-12-10T01:28:50+00:00"
   },
   "gn07": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:42+00:00"
+   "ts": "2026-12-10T01:28:51+00:00"
   },
   "gn08": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:43+00:00"
+   "ts": "2026-12-10T01:28:53+00:00"
   },
   "gn09": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:44+00:00"
+   "ts": "2026-12-10T01:28:54+00:00"
   },
   "gn10": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:46+00:00"
+   "ts": "2026-12-10T01:28:55+00:00"
   },
   "gn11": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:47+00:00"
+   "ts": "2026-12-10T01:28:57+00:00"
   },
   "gn12": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:48+00:00"
+   "ts": "2026-12-10T01:28:58+00:00"
   },
   "gn13": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:50+00:00"
+   "ts": "2026-12-10T01:28:59+00:00"
   },
   "gn14": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:51+00:00"
+   "ts": "2026-12-10T01:29:01+00:00"
   },
   "city-rezoning": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:52+00:00"
+   "ts": "2026-12-10T01:29:02+00:00"
   },
   "city-devplans": {
    "status": "ok",
-   "ts": "2026-12-08T22:21:52+00:00"
+   "ts": "2026-12-10T01:29:02+00:00"
   }
  }
 }
